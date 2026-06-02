@@ -1,0 +1,379 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+
+class AdminApiController extends Controller
+{
+    // ─── HERO ENDPOINTS ─────────────────────────────────────
+    public function getHero()
+    {
+        $hero = session()->get('hero_data', [
+            'title' => 'We Build Digital Experiences',
+            'description' => 'Creating innovative web and mobile solutions that drive business growth and user engagement.',
+            'tagline' => 'Est. 2015 · Jakarta, Indonesia',
+            'stat1' => '10+',
+            'stat2' => '200+',
+            'stat3' => '98%'
+        ]);
+        return response()->json($hero);
+    }
+
+    public function updateHero(Request $request)
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:60',
+            'description' => 'required|string|max:160',
+            'tagline' => 'required|string|max:50',
+            'stat1' => 'required|string',
+            'stat2' => 'required|string',
+            'stat3' => 'required|string'
+        ]);
+
+        session()->put('hero_data', $validated);
+        return response()->json(['message' => 'Hero section updated', 'data' => $validated]);
+    }
+
+    // ─── ABOUT ENDPOINTS ────────────────────────────────────
+    public function getAbout()
+    {
+        $about = session()->get('about_data', [
+            'companyName' => 'MyCompany',
+            'companyTagline' => 'Digital Solutions Agency',
+            'aboutDesc' => 'We are a creative agency focused on delivering excellence in every project.',
+            'missionDesc' => 'To empower businesses through innovative digital solutions.',
+            'visionDesc' => 'To be the leading digital transformation partner in Southeast Asia.'
+        ]);
+        return response()->json($about);
+    }
+
+    public function updateAbout(Request $request)
+    {
+        $validated = $request->validate([
+            'companyName' => 'required|string|max:100',
+            'companyTagline' => 'required|string|max:100',
+            'aboutDesc' => 'required|string',
+            'missionDesc' => 'required|string',
+            'visionDesc' => 'required|string'
+        ]);
+
+        session()->put('about_data', $validated);
+        return response()->json(['message' => 'About section updated', 'data' => $validated]);
+    }
+
+    // ─── SKILLS ENDPOINTS ───────────────────────────────────
+    public function getSkills()
+    {
+        $skills = session()->get('skills_data', [
+            ['id' => 1, 'name' => 'Strategy'],
+            ['id' => 2, 'name' => 'Design'],
+            ['id' => 3, 'name' => 'Development'],
+            ['id' => 4, 'name' => 'Marketing'],
+            ['id' => 5, 'name' => 'Consulting']
+        ]);
+        return response()->json($skills);
+    }
+
+    public function createSkill(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:50'
+        ]);
+
+        $skills = session()->get('skills_data', []);
+        $id = count($skills) > 0 ? max(array_column($skills, 'id')) + 1 : 1;
+        $skill = array_merge(['id' => $id], $validated);
+        $skills[] = $skill;
+        session()->put('skills_data', $skills);
+
+        return response()->json(['message' => 'Skill created', 'data' => $skill], 201);
+    }
+
+    public function updateSkill(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:50'
+        ]);
+
+        $skills = session()->get('skills_data', []);
+        foreach ($skills as &$skill) {
+            if ($skill['id'] == $id) {
+                $skill['name'] = $validated['name'];
+                break;
+            }
+        }
+        session()->put('skills_data', $skills);
+
+        return response()->json(['message' => 'Skill updated', 'data' => $validated]);
+    }
+
+    public function deleteSkill($id)
+    {
+        $skills = session()->get('skills_data', []);
+        $skills = array_filter($skills, fn($s) => $s['id'] != $id);
+        session()->put('skills_data', array_values($skills));
+
+        return response()->json(['message' => 'Skill deleted']);
+    }
+
+    // ─── SERVICES ENDPOINTS ─────────────────────────────────
+    public function getServices()
+    {
+        $services = session()->get('services_data', [
+            ['id' => 1, 'name' => 'Web Development', 'description' => 'Custom web applications and websites'],
+            ['id' => 2, 'name' => 'Mobile Apps', 'description' => 'iOS and Android development'],
+            ['id' => 3, 'name' => 'UI/UX Design', 'description' => 'User-centered design solutions'],
+            ['id' => 4, 'name' => 'Digital Marketing', 'description' => 'SEO, social media, and content strategy'],
+            ['id' => 5, 'name' => 'Cloud Solutions', 'description' => 'AWS and Azure infrastructure'],
+            ['id' => 6, 'name' => 'Data Analytics', 'description' => 'Business intelligence and reporting'],
+            ['id' => 7, 'name' => 'API Development', 'description' => 'RESTful and GraphQL APIs'],
+            ['id' => 8, 'name' => 'DevOps', 'description' => 'CI/CD pipelines and automation'],
+            ['id' => 9, 'name' => 'Support & Maintenance', 'description' => '24/7 technical support']
+        ]);
+        return response()->json($services);
+    }
+
+    public function createService(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:50',
+            'description' => 'required|string|max:200'
+        ]);
+
+        $services = session()->get('services_data', []);
+        $id = count($services) > 0 ? max(array_column($services, 'id')) + 1 : 1;
+        $service = array_merge(['id' => $id], $validated);
+        $services[] = $service;
+        session()->put('services_data', $services);
+
+        return response()->json(['message' => 'Service created', 'data' => $service], 201);
+    }
+
+    public function updateService(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:50',
+            'description' => 'required|string|max:200'
+        ]);
+
+        $services = session()->get('services_data', []);
+        foreach ($services as &$service) {
+            if ($service['id'] == $id) {
+                $service['name'] = $validated['name'];
+                $service['description'] = $validated['description'];
+                break;
+            }
+        }
+        session()->put('services_data', $services);
+
+        return response()->json(['message' => 'Service updated', 'data' => $validated]);
+    }
+
+    public function deleteService($id)
+    {
+        $services = session()->get('services_data', []);
+        $services = array_filter($services, fn($s) => $s['id'] != $id);
+        session()->put('services_data', array_values($services));
+
+        return response()->json(['message' => 'Service deleted']);
+    }
+
+    // ─── PORTFOLIO ENDPOINTS ────────────────────────────────
+    public function getPortfolio()
+    {
+        $portfolio = session()->get('portfolio_data', [
+            ['id' => 1, 'title' => 'E-Commerce Platform', 'category' => 'Web', 'description' => 'Laravel + Vue.js platform'],
+            ['id' => 2, 'title' => 'Mobile Banking App', 'category' => 'Mobile', 'description' => 'React Native application'],
+            ['id' => 3, 'title' => 'Analytics Dashboard', 'category' => 'Web', 'description' => 'Real-time data visualization'],
+            ['id' => 4, 'title' => 'Social Network', 'category' => 'Web', 'description' => 'Community platform'],
+            ['id' => 5, 'title' => 'AI Chatbot', 'category' => 'AI/ML', 'description' => 'Intelligent chatbot system'],
+            ['id' => 6, 'title' => 'IoT Dashboard', 'category' => 'IoT', 'description' => 'Device management system']
+        ]);
+        return response()->json($portfolio);
+    }
+
+    public function createPortfolio(Request $request)
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:100',
+            'category' => 'required|string|max:50',
+            'description' => 'required|string|max:500'
+        ]);
+
+        $portfolio = session()->get('portfolio_data', []);
+        $id = count($portfolio) > 0 ? max(array_column($portfolio, 'id')) + 1 : 1;
+        $project = array_merge(['id' => $id], $validated);
+        $portfolio[] = $project;
+        session()->put('portfolio_data', $portfolio);
+
+        return response()->json(['message' => 'Portfolio item created', 'data' => $project], 201);
+    }
+
+    public function updatePortofolio(Request $request, $id)
+    {
+        try {
+            // Prepare form data for backend
+            $data = $request->all();
+            
+            // Build query string for non-file fields
+            $formData = new \CURLFile($request->file('portfolio_image')->getRealPath(), 'image/jpeg', 'portfolio_image');
+            
+            // Use cURL to forward to backend
+            $ch = curl_init();
+            curl_setopt($ch, CURLOPT_URL, env('BACKEND_API_URL', 'http://localhost:8000') . "/api/portfolio/$id");
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            
+            $postFields = [];
+            foreach ($data as $key => $value) {
+                if ($key !== 'portfolio_image') {
+                    $postFields[$key] = $value;
+                }
+            }
+            
+            if ($request->hasFile('portfolio_image')) {
+                $postFields['portfolio_image'] = new \CURLFile(
+                    $request->file('portfolio_image')->getRealPath(),
+                    $request->file('portfolio_image')->getMimeType(),
+                    'portfolio_image'
+                );
+            }
+            
+            $postFields['_method'] = 'PUT';
+            
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $postFields);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, [
+                'Accept: application/json',
+                'X-Requested-With: XMLHttpRequest',
+            ]);
+            
+            $response = curl_exec($ch);
+            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+            
+            $result = json_decode($response, true);
+            
+            if ($httpCode == 200) {
+                return response()->json(['message' => 'Portfolio item updated', 'data' => $result['data'] ?? $result]);
+            } else {
+                return response()->json(['error' => $result['error'] ?? 'Failed to update portfolio'], $httpCode);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function deletePortfolio($id)
+    {
+        $portfolio = session()->get('portfolio_data', []);
+        $portfolio = array_filter($portfolio, fn($p) => $p['id'] != $id);
+        session()->put('portfolio_data', array_values($portfolio));
+
+        return response()->json(['message' => 'Portfolio item deleted']);
+    }
+
+    // ─── CONTACT INFO ENDPOINTS ─────────────────────────────
+    public function getContactInfo()
+    {
+        $contact = session()->get('contact_info_data', [
+            'phone' => '+62 812 3456 7890',
+            'email' => 'hello@example.com',
+            'address' => 'Jl. Sudirman No. 1',
+            'city' => 'Jakarta Selatan',
+            'hours' => 'Mon - Fri: 9AM - 6PM',
+            'linkedin' => 'https://linkedin.com/company/mycompany',
+            'instagram' => 'https://instagram.com/mycompany',
+            'twitter' => 'https://twitter.com/mycompany',
+            'facebook' => 'https://facebook.com/mycompany'
+        ]);
+        return response()->json($contact);
+    }
+
+    public function updateContactInfo(Request $request)
+    {
+        $validated = $request->validate([
+            'phone' => 'required|string',
+            'email' => 'required|email',
+            'address' => 'required|string',
+            'city' => 'required|string',
+            'hours' => 'required|string',
+            'linkedin' => 'required|string',
+            'instagram' => 'required|string',
+            'twitter' => 'required|string',
+            'facebook' => 'required|string'
+        ]);
+
+        session()->put('contact_info_data', $validated);
+        return response()->json(['message' => 'Contact info updated', 'data' => $validated]);
+    }
+
+    // ─── MESSAGES ENDPOINTS ──────────────────────────────────
+    public function getMessages()
+    {
+        $messages = session()->get('messages_data', [
+            ['id' => 1, 'name' => 'John Doe', 'email' => 'john@example.com', 'message' => 'Great website!', 'status' => 'new', 'created_at' => now()->subDay()],
+            ['id' => 2, 'name' => 'Jane Smith', 'email' => 'jane@example.com', 'message' => 'Interested in your services', 'status' => 'new', 'created_at' => now()->subHours(2)],
+            ['id' => 3, 'name' => 'Bob Wilson', 'email' => 'bob@example.com', 'message' => 'Need a quote', 'status' => 'read', 'created_at' => now()->subDays(3)]
+        ]);
+        return response()->json($messages);
+    }
+
+    public function deleteMessage($id)
+    {
+        $messages = session()->get('messages_data', []);
+        $messages = array_filter($messages, fn($m) => $m['id'] != $id);
+        session()->put('messages_data', array_values($messages));
+
+        return response()->json(['message' => 'Message deleted']);
+    }
+
+    // ─── SETTINGS ENDPOINTS ─────────────────────────────────
+    public function getSettings()
+    {
+        $settings = session()->get('settings_data', [
+            'siteTitle' => 'MyCompany',
+            'siteDesc' => 'Digital Solutions Agency',
+            'adminEmail' => 'admin@example.com',
+            'phpVersion' => phpversion(),
+            'laravelVersion' => app()->version(),
+            'serverOs' => php_uname('s')
+        ]);
+        return response()->json($settings);
+    }
+
+    public function updateSettings(Request $request)
+    {
+        $validated = $request->validate([
+            'siteTitle' => 'required|string|max:100',
+            'siteDesc' => 'required|string|max:200',
+            'adminEmail' => 'required|email'
+        ]);
+
+        $settings = session()->get('settings_data', []);
+        $settings = array_merge($settings, $validated);
+        session()->put('settings_data', $settings);
+
+        return response()->json(['message' => 'Settings updated', 'data' => $validated]);
+    }
+
+    public function changePassword(Request $request)
+    {
+        $validated = $request->validate([
+            'oldPassword' => 'required|string',
+            'newPassword' => 'required|string|min:6',
+            'confirmPassword' => 'required|string|same:newPassword'
+        ]);
+
+        // For demo: just check if oldPassword matches hardcoded value
+        if ($validated['oldPassword'] !== 'password123') {
+            return response()->json(['message' => 'Old password is incorrect'], 401);
+        }
+
+        // Store new password in session
+        session()->put('admin_password', $validated['newPassword']);
+
+        return response()->json(['message' => 'Password changed successfully']);
+    }
+}
