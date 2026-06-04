@@ -104,7 +104,7 @@
         // Fetch WhatsApp number from API
         console.log('Fetching from /api/whatsapp');
         
-        fetch('/api/whatsapp')
+        fetch(`${window.APP_CONFIG?.API_URL || 'http://localhost:8001/api'}/whatsapp`)
             .then(response => {
                 console.log('API Response Status:', response.status);
                 if (!response.ok) {

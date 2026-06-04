@@ -8,6 +8,15 @@
     <link rel="stylesheet" href="{{ asset('css/styles.css') }}" />
   </head>
   <body>
+    <!-- APP CONFIG - Inject environment variables -->
+    <script>
+      window.APP_CONFIG = {
+        API_URL: '{{ env('VITE_API_URL', 'http://localhost:8001/api') }}',
+        STORAGE_URL: '{{ env('VITE_STORAGE_URL', 'http://localhost:8001/storage') }}'
+      };
+      console.log('APP_CONFIG:', window.APP_CONFIG);
+    </script>
+
     @include('layouts.navbar')
 
     <!-- MAIN CONTENT -->

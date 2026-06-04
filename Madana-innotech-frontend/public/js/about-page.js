@@ -2,6 +2,7 @@ console.log("ABOUT PAGE JS LOADED");
 
 import { initReveal, loadSettings, setupMenuToggle } from "./common.js";
 import { getAbout, getSkills } from "./api.js";
+import { STORAGE_URL } from "./config/env.js";
 
 /* LOAD ABOUT DATA */
 async function loadAbout() {
@@ -33,7 +34,7 @@ async function loadAbout() {
     // Update about image
     const aboutBoxBig = document.querySelector(".about-box-big");
     if (aboutBoxBig && about.image) {
-      aboutBoxBig.style.backgroundImage = `url('/storage/${about.image}')`;
+      aboutBoxBig.style.backgroundImage = `url('${STORAGE_URL}/${about.image}')`;
       aboutBoxBig.style.backgroundSize = "cover";
       aboutBoxBig.style.backgroundPosition = "center";
       aboutBoxBig.style.backgroundRepeat = "no-repeat";

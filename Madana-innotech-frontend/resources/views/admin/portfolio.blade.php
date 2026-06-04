@@ -293,7 +293,7 @@
             <div class="portfolio-admin-card">
                 <div class="pa-thumb" style="background: ${p.portfolio_image ? '#ddd' : 'var(--black)'};">
                     ${p.portfolio_image 
-                        ? `<img src="/storage/${p.portfolio_image}" style="width: 100%; height: 100%; object-fit: cover;" />`
+                        ? `<img src="${window.APP_CONFIG?.STORAGE_URL || 'http://localhost:8001/storage'}/${p.portfolio_image}" style="width: 100%; height: 100%; object-fit: cover;" />`
                         : `<div>${p.title?.charAt(0) || "?"}</div>`
                     }
                 </div>
@@ -369,7 +369,8 @@
             
             // Display current image if exists
             if (project.portfolio_image) {
-                displayPortfolioImagePreview(`/storage/${project.portfolio_image}`);
+                const imageUrl = `${window.APP_CONFIG?.STORAGE_URL || 'http://localhost:8001/storage'}/${project.portfolio_image}`;
+                displayPortfolioImagePreview(imageUrl);
             } else {
                 document.getElementById("portfolioImagePreview").innerHTML = '<div class="text-muted">No image uploaded</div>';
                 document.getElementById("removePortfolioImageBtn").style.display = "none";
@@ -460,7 +461,8 @@
         }
 
         try {
-            const url = editingId ? `/api/portfolio/${editingId}` : '/api/portfolio';
+            const API_BASE = window.APP_CONFIG?.API_URL || 'http://localhost:8001/api';
+            const url = editingId ? `${API_BASE}/portfolio/${editingId}` : `${API_BASE}/portfolio`;
             const method = editingId ? 'PUT' : 'POST';
             
             const response = await fetch(url, {

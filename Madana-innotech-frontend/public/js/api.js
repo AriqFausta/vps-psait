@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:8001/api";
+import { API_URL } from "./config/env.js";
 
 export async function getHero() {
   const res = await fetch(`${API_URL}/home`);

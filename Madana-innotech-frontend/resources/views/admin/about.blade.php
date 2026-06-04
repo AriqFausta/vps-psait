@@ -118,7 +118,8 @@
                 
                 // Display current image if exists
                 if (data.image) {
-                    displayImagePreview(`/storage/${data.image}`);
+                    const imageUrl = `${window.APP_CONFIG?.STORAGE_URL || 'http://localhost:8001/storage'}/${data.image}`;
+                    displayImagePreview(imageUrl);
                 }
             }
         } catch (e) {
@@ -169,7 +170,8 @@
                 formData.append("image", selectedImageFile);
             }
 
-            const response = await fetch(`/api/about/${original.id}`, {
+            const API_BASE = window.APP_CONFIG?.API_URL || 'http://localhost:8001/api';
+            const response = await fetch(`${API_BASE}/about/${original.id}`, {
                 method: 'POST',
                 headers: {
                     'Accept': 'application/json',
@@ -203,7 +205,8 @@
         selectedImageFile = null;
         document.getElementById("imageInput").value = "";
         if (original.image) {
-            displayImagePreview(`/storage/${original.image}`);
+            const imageUrl = `${window.APP_CONFIG?.STORAGE_URL || 'http://localhost:8001/storage'}/${original.image}`;
+            displayImagePreview(imageUrl);
         }
         showToast("Form reset");
     });

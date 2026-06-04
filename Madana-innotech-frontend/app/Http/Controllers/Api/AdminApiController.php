@@ -13,7 +13,7 @@ class AdminApiController extends Controller
 
     public function __construct()
     {
-        $this->backendUrl = env('BACKEND_API_URL', 'http://localhost:8000');
+        $this->backendUrl = env('BACKEND_API_URL', 'http://localhost:8001');
         $this->client = new Client(['timeout' => 30.0]);
     }
 
@@ -92,7 +92,7 @@ class AdminApiController extends Controller
             }
             
             // For now, use PUT to ID 1 (assuming single about record)
-            $response = $this->client->put("{$this->backendUrl}/api/about/1", [
+            $response = $this->client->request('PUT', "{$this->backendUrl}/api/about/1", [
                 'multipart' => $multipart,
                 'headers' => [
                     'Accept' => 'application/json',
@@ -139,10 +139,11 @@ class AdminApiController extends Controller
     public function createPortfolio(Request $request)
     {
         try {
-            $validated = $request->validate([
-                'title' => 'required|string|max:100',
-                'category' => 'required|string|max:50',
-                'description' => 'required|string|max:500'
+            // Minimal validation - accept all fields
+            $request->validate([
+                'title' => 'required|string',
+                'category' => 'required|string',
+                'description' => 'required|string'
             ]);
 
             $multipart = [];
@@ -175,7 +176,7 @@ class AdminApiController extends Controller
             }
 
             // POST to backend - use proper HTTP method
-            $response = $this->client->post("{$this->backendUrl}/api/portfolio", [
+            $response = $this->client->request('POST', "{$this->backendUrl}/api/portfolio", [
                 'multipart' => $multipart,
                 'headers' => [
                     'Accept' => 'application/json',
@@ -229,7 +230,7 @@ class AdminApiController extends Controller
             
             // Use PUT method directly (not POST with _method spoofing)
             // Guzzle will handle multipart correctly with actual PUT HTTP verb
-            $response = $this->client->put("{$this->backendUrl}/api/portfolio/{$id}", [
+            $response = $this->client->request('PUT', "{$this->backendUrl}/api/portfolio/{$id}", [
                 'multipart' => $multipart,
                 'headers' => [
                     'Accept' => 'application/json',
@@ -254,7 +255,7 @@ class AdminApiController extends Controller
     public function deletePortfolio($id)
     {
         try {
-            $response = $this->client->delete("{$this->backendUrl}/api/portfolio/{$id}", [
+            $response = $this->client->request('DELETE', "{$this->backendUrl}/api/portfolio/{$id}", [
                 'headers' => [
                     'Accept' => 'application/json',
                     'X-Requested-With' => 'XMLHttpRequest',
@@ -443,35 +444,72 @@ class AdminApiController extends Controller
     // ─── CONTACT INFO ENDPOINTS ─────────────────────────────
     public function getContactInfo()
     {
-        $contact = session()->get('contact_info_data', [
-            'phone' => '+62 812 3456 7890',
-            'email' => 'hello@example.com',
-            'address' => 'Jl. Sudirman No. 1',
-            'city' => 'Jakarta Selatan',
-            'hours' => 'Mon - Fri: 9AM - 6PM',
-            'linkedin' => 'https://linkedin.com/company/mycompany',
-            'instagram' => 'https://instagram.com/mycompany',
-            'twitter' => 'https://twitter.com/mycompany',
-            'facebook' => 'https://facebook.com/mycompany'
-        ]);
-        return response()->json($contact);
+        try {
+            $response = $this->client->get("{$this->backendUrl}/api/contact-info", [
+                'headers' => [
+                    'Accept' => 'application/json',
+                ]
+            ]);
+            $data = json_decode($response->getBody()->getContents(), true);
+            return response()->json($data);
+        } catch (\Exception $e) {
+            \Log::error('Failed to get contact info from backend', ['error' => $e->getMessage()]);
+            return response()->json(session()->get('contact_info_data', [
+                'phone' => '+62 812 3456 7890',
+                'email' => 'hello@example.com',
+                'address' => 'Jl. Sudirman No. 1',
+                'city' => 'Jakarta Selatan',
+                'office_hours' => 'Mon - Fri: 9AM - 6PM',
+                'linkedin' => 'https://linkedin.com/company/mycompany',
+                'instagram' => 'https://instagram.com/mycompany',
+                'twitter' => 'https://twitter.com/mycompany',
+                'facebook' => 'https://facebook.com/mycompany'
+            ]));
+        }
     }
 
     public function updateContactInfo(Request $request)
     {
-        $validated = $request->validate([
-            'phone' => 'required|string|max:20',
-            'email' => 'required|email|max:100',
-            'address' => 'required|string|max:200',
-            'city' => 'required|string|max:100',
-            'hours' => 'required|string|max:100',
-            'linkedin' => 'nullable|url',
-            'instagram' => 'nullable|url',
-            'twitter' => 'nullable|url',
-            'facebook' => 'nullable|url'
-        ]);
+        try {
+            $validated = $request->validate([
+                'phone' => 'required|string|max:20',
+                'email' => 'required|email|max:100',
+                'address' => 'required|string|max:200',
+                'city' => 'required|string|max:100',
+                'office_hours' => 'required|string|max:100',
+                'linkedin' => 'nullable|url',
+                'instagram' => 'nullable|url',
+                'twitter' => 'nullable|url',
+                'facebook' => 'nullable|url'
+            ]);
 
-        session()->put('contact_info_data', $validated);
-        return response()->json(['message' => 'Contact info updated', 'data' => $validated]);
+            $response = $this->client->request('PUT', "{$this->backendUrl}/api/contact-info/1", [
+                'json' => $validated,
+                'headers' => [
+                    'Accept' => 'application/json',
+                    'X-Requested-With' => 'XMLHttpRequest',
+                ]
+            ]);
+
+            $result = json_decode($response->getBody()->getContents(), true);
+            return response()->json(['message' => 'Contact info updated', 'data' => $result['data'] ?? $result]);
+        } catch (\Exception $e) {
+            \Log::warning('Contact info proxy to backend failed, using session fallback', ['error' => $e->getMessage()]);
+            
+            $validated = $request->validate([
+                'phone' => 'required|string|max:20',
+                'email' => 'required|email|max:100',
+                'address' => 'required|string|max:200',
+                'city' => 'required|string|max:100',
+                'office_hours' => 'required|string|max:100',
+                'linkedin' => 'nullable|url',
+                'instagram' => 'nullable|url',
+                'twitter' => 'nullable|url',
+                'facebook' => 'nullable|url'
+            ]);
+            
+            session()->put('contact_info_data', $validated);
+            return response()->json(['message' => 'Contact info updated (session)', 'data' => $validated]);
+        }
     }
 }

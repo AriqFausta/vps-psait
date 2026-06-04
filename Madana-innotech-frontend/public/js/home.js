@@ -2,6 +2,7 @@ console.log("HOME JS LOADED");
 
 import { initReveal, setupMenuToggle } from "./common.js";
 import { getHero, getAbout, getSkills, getServices, getTechnologies, getPortfolio, getContactInfo, getSettings, sendContact } from "./api.js";
+import { STORAGE_URL } from "./config/env.js";
 
 /* HERO */
 async function loadHero() {
@@ -45,6 +46,15 @@ async function loadAbout() {
 
     const aboutNum = document.getElementById("aboutNum");
     if (aboutNum && about.years_excellence) aboutNum.textContent = about.years_excellence;
+
+    // Update about image
+    const aboutBoxBig = document.querySelector(".about-box-big");
+    if (aboutBoxBig && about.image) {
+      aboutBoxBig.style.backgroundImage = `url('${STORAGE_URL}/${about.image}')`;
+      aboutBoxBig.style.backgroundSize = "cover";
+      aboutBoxBig.style.backgroundPosition = "center";
+      aboutBoxBig.style.backgroundRepeat = "no-repeat";
+    }
   } catch (error) {
     console.warn("About error:", error);
   }

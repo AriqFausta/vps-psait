@@ -2,6 +2,7 @@ console.log("PORTFOLIO PAGE JS LOADED");
 
 import { initReveal, loadSettings, setupMenuToggle } from "./common.js";
 import { getPortfolio } from "./api.js";
+import { STORAGE_URL } from "./config/env.js";
 
 const ITEMS_PER_PAGE = 6;
 let allPortfolio = [];
@@ -37,7 +38,7 @@ function renderPortfolio(page) {
     .map(
       (p, i) => `
       <a href="/portfolio/${p.id}" class="portfolio-card reveal" style="text-decoration: none; color: inherit;">
-        <div class="portfolio-img" style="${p.portfolio_image ? `background-image: url('/storage/${p.portfolio_image}'); background-size: cover; background-position: center;` : ''}">
+        <div class="portfolio-img" style="${p.portfolio_image ? `background-image: url('${STORAGE_URL}/${p.portfolio_image}'); background-size: cover; background-position: center;` : ''}">
           ${!p.portfolio_image ? `<div class="proj-letter">${letters[start + i]}</div>` : ''}
         </div>
         <div class="portfolio-body">

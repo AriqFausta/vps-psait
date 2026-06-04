@@ -1,5 +1,5 @@
 // ==================== API BASE FUNCTIONS ====================
-const API_URL = "http://localhost:8001/api";
+import { API_URL } from "./config/env.js";
 
 console.log("Admin API URL:", API_URL);
 

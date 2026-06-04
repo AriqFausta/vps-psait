@@ -2,6 +2,7 @@ console.log("PORTFOLIO DETAIL JS LOADED");
 
 import { initReveal, loadSettings, setupMenuToggle } from "./common.js";
 import { getPortfolioById } from "./api.js";
+import { STORAGE_URL } from "./config/env.js";
 
 // Get portfolio ID from URL
 const portfolioId = window.location.pathname.split('/portfolio/')[1];
@@ -58,7 +59,7 @@ function renderPortfolioDetail() {
   // Hero Image
   const heroImage = document.getElementById("heroImage");
   if (heroImage && p.portfolio_image) {
-    heroImage.style.backgroundImage = `url('/storage/${p.portfolio_image}')`;
+    heroImage.style.backgroundImage = `url('${STORAGE_URL}/${p.portfolio_image}')`;  
     heroImage.style.backgroundSize = "cover";
     heroImage.style.backgroundPosition = "center";
     heroImage.innerHTML = ""; // Clear the SVG placeholder

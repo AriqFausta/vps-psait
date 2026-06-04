@@ -315,7 +315,8 @@
                     tooltip: !!tooltip
                 });
 
-                fetch('/api/whatsapp')
+                const API_BASE = window.APP_CONFIG?.API_URL || 'http://localhost:8001/api';
+                fetch(`${API_BASE}/whatsapp`)
                     .then(response => {
                         console.log('API Response:', response.status);
                         if (!response.ok) throw new Error('API Error');
