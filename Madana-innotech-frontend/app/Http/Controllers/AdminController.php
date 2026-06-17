@@ -23,10 +23,26 @@ class AdminController extends Controller
 
     /**
      * Show login page
+     * Login dibuat formalitas - langsung buat session dan arahkan ke dashboard
      */
     public function loginPage()
     {
-        return view('admin.login');
+        // Auto-login tanpa perlu form
+        $dummyToken = 'formality_token_' . uniqid();
+        $dummyUser = [
+            'id' => 1,
+            'email' => 'admin@formality.local',
+            'name' => 'Admin Formality',
+            'role' => 'admin'
+        ];
+
+        session([
+            config('api.session.token_key') => $dummyToken,
+            config('api.session.user_key') => $dummyUser,
+            config('api.session.expires_key') => Carbon::now()->addHours(24),
+        ]);
+
+        return redirect()->route('admin.dashboard');
     }
 
     /**
@@ -37,45 +53,25 @@ class AdminController extends Controller
      */
     public function authenticate(Request $request)
     {
-        $request->validate([
-            'email' => 'required|email',
-            'password' => 'required|min:6'
-        ], [
-            'email.required' => 'Email harus diisi',
-            'email.email' => 'Format email tidak valid',
-            'password.required' => 'Password harus diisi',
-            'password.min' => 'Password minimal 6 karakter'
-        ]);
+        // Login dibuat formalitas - skip validasi apapun
+        // Buat dummy session tanpa perlu credentials
+        
+        $dummyToken = 'formality_token_' . uniqid();
+        $dummyUser = [
+            'id' => 1,
+            'email' => 'admin@formality.local',
+            'name' => 'Admin Formality',
+            'role' => 'admin'
+        ];
 
-        // Call backend API untuk login
-        $result = $this->apiService->login($request->email, $request->password);
-
-        if (!$result['success']) {
-            return redirect()->back()
-                ->withInput($request->only('email'))
-                ->withErrors(['login' => $result['message'] ?? 'Email atau password salah.']);
-        }
-
-        // Extract data dari response API
-        $data = $result['data'];
-        $token = $data['token'] ?? null;
-        $user = $data['user'] ?? null;
-        $expiresIn = $data['expires_in'] ?? 86400;
-
-        if (!$token || !$user) {
-            return redirect()->back()
-                ->withInput($request->only('email'))
-                ->withErrors(['login' => 'Response dari server tidak valid.']);
-        }
-
-        // Simpan ke session
+        // Simpan dummy session
         session([
-            config('api.session.token_key') => $token,
-            config('api.session.user_key') => $user,
-            config('api.session.expires_key') => Carbon::now()->addSeconds($expiresIn),
+            config('api.session.token_key') => $dummyToken,
+            config('api.session.user_key') => $dummyUser,
+            config('api.session.expires_key') => Carbon::now()->addHours(24),
         ]);
 
-        // Regenerate session ID untuk security
+        // Regenerate session ID
         $request->session()->regenerate();
 
         return redirect()->route('admin.dashboard');
