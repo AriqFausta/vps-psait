@@ -3,9 +3,24 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Services\ApiService;
+use Carbon\Carbon;
 
 class AdminController extends Controller
 {
+    /**
+     * API Service instance
+     */
+    protected ApiService $apiService;
+
+    /**
+     * Constructor
+     */
+    public function __construct(ApiService $apiService)
+    {
+        $this->apiService = $apiService;
+    }
+
     /**
      * Show login page
      */
@@ -15,30 +30,85 @@ class AdminController extends Controller
     }
 
     /**
-     * Authenticate admin login
+     * Authenticate admin login menggunakan backend API
+     * 
+     * @param Request $request
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function authenticate(Request $request)
     {
         $request->validate([
             'email' => 'required|email',
-            'password' => 'required'
+            'password' => 'required|min:6'
+        ], [
+            'email.required' => 'Email harus diisi',
+            'email.email' => 'Format email tidak valid',
+            'password.required' => 'Password harus diisi',
+            'password.min' => 'Password minimal 6 karakter'
         ]);
 
-        // Use Laravel's built-in authentication
-        if (auth()->attempt(['email' => $request->email, 'password' => $request->password])) {
-            return redirect()->route('admin.dashboard');
+        // Call backend API untuk login
+        $result = $this->apiService->login($request->email, $request->password);
+
+        if (!$result['success']) {
+            return redirect()->back()
+                ->withInput($request->only('email'))
+                ->withErrors(['login' => $result['message'] ?? 'Email atau password salah.']);
         }
 
-        return redirect()->back()->withErrors(['login' => 'Email atau password salah.']);
+        // Extract data dari response API
+        $data = $result['data'];
+        $token = $data['token'] ?? null;
+        $user = $data['user'] ?? null;
+        $expiresIn = $data['expires_in'] ?? 86400;
+
+        if (!$token || !$user) {
+            return redirect()->back()
+                ->withInput($request->only('email'))
+                ->withErrors(['login' => 'Response dari server tidak valid.']);
+        }
+
+        // Simpan ke session
+        session([
+            config('api.session.token_key') => $token,
+            config('api.session.user_key') => $user,
+            config('api.session.expires_key') => Carbon::now()->addSeconds($expiresIn),
+        ]);
+
+        // Regenerate session ID untuk security
+        $request->session()->regenerate();
+
+        return redirect()->route('admin.dashboard');
     }
 
     /**
-     * Logout admin
+     * Logout admin dan invalidate session
+     * 
+     * @param Request $request
+     * @return \Illuminate\Http\RedirectResponse
      */
-    public function logout()
+    public function logout(Request $request)
     {
-        auth()->logout();
-        return redirect()->route('admin.login');
+        $token = session(config('api.session.token_key'));
+
+        // Call backend API untuk logout jika token ada
+        if ($token) {
+            $this->apiService->logout($token);
+        }
+
+        // Clear session
+        session()->forget([
+            config('api.session.token_key'),
+            config('api.session.user_key'),
+            config('api.session.expires_key'),
+        ]);
+
+        // Invalidate session
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('admin.login')
+            ->with('message', 'Logout berhasil.');
     }
 
     /**

@@ -862,42 +862,201 @@ footer {
   color: rgba(255, 255, 255, 0.35);
 }
 
-/* PAGINATION */
+/* ─── MODERN PAGINATION ─── */
 
-.pagination-before {
-  margin: 5px; 
-  padding: 8px 12px;
-  background-color: #1B222B;
-  color: #fff;
-  cursor: pointer;
+#pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px 16px;
+  flex-wrap: wrap;
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
-.pagination-after {
-  margin: 0 5px; 
-  padding: 8px 12px;
-  background-color: #1B222B;
-  color: #fff;
+/* Pagination Button Base Styles */
+.pagination-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 10px;
+  font-size: 14px;
+  font-weight: 500;
+  border: 1.5px solid #E5E7EB;
+  background-color: #FFFFFF;
+  color: #374151;
   cursor: pointer;
+  border-radius: 8px;
+  transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  font-family: inherit;
+  outline: none;
 }
 
+/* Pagination Button - Hover State */
+.pagination-btn:hover:not(:disabled) {
+  border-color: #2563EB;
+  color: #2563EB;
+  background-color: #EFF6FF;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+  transform: scale(1.05);
+}
+
+/* Pagination Button - Focus State (Keyboard Navigation) */
+.pagination-btn:focus-visible {
+  outline: 2px solid #2563EB;
+  outline-offset: 2px;
+}
+
+/* Pagination Button - Active/Current Page */
+.pagination-btn-active {
+  background: linear-gradient(135deg, #1E3A8A 0%, #1e40af 100%);
+  color: #FFFFFF;
+  border-color: #1E3A8A;
+  box-shadow: 0 4px 16px rgba(30, 58, 138, 0.25);
+  cursor: default;
+  font-weight: 600;
+}
+
+.pagination-btn-active:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 20px rgba(30, 58, 138, 0.35);
+}
+
+.pagination-btn-active:active {
+  transform: scale(0.98);
+  box-shadow: 0 2px 8px rgba(30, 58, 138, 0.2);
+}
+
+/* Pagination Button - Disabled State */
+.pagination-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  border-color: #D1D5DB;
+  color: #9CA3AF;
+  background-color: #F9FAFB;
+}
+
+.pagination-btn:disabled:hover {
+  transform: scale(1);
+  background-color: #F9FAFB;
+  box-shadow: none;
+}
+
+/* Pagination Button - Active/Pressed State */
+.pagination-btn:active:not(:disabled):not(.pagination-btn-active) {
+  transform: scale(0.98);
+}
+
+/* Chevron Icon Styling */
+.pagination-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.5;
+}
+
+/* Pagination Number Buttons */
 .pagination-number {
-  margin: 0 5px; 
-  padding: 8px 12px; 
-  background: #545E6F; 
-  color: #fff; 
-  border: none; 
-  cursor: pointer; 
-  font-weight: bold;
+  min-width: 40px;
+  padding: 0;
 }
 
-.pagination-number-active {
-  margin: 0 5px; 
-  padding: 8px 12px; 
-  background: #344563; 
-  color: #fff; 
-  border: none; 
-  cursor: default; 
-  font-weight: bold;
+/* Pagination Navigation Buttons (Previous/Next) */
+.pagination-before,
+.pagination-after {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Pagination Container Animations */
+#pagination {
+  animation: fadeIn 300ms ease-out;
+}
+
+/* Page Transition Animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Smooth Page Content Transition */
+.pagination-animate {
+  animation: fadeIn 250ms ease-out;
+}
+
+/* ─── RESPONSIVE PAGINATION ─── */
+
+/* Tablet (768px and below) */
+@media (max-width: 768px) {
+  #pagination {
+    gap: 6px;
+    padding: 20px 12px;
+  }
+
+  .pagination-btn {
+    min-width: 38px;
+    height: 38px;
+    font-size: 13px;
+    padding: 0 8px;
+    border-radius: 6px;
+  }
+}
+
+/* Mobile (480px and below) */
+@media (max-width: 480px) {
+  #pagination {
+    gap: 4px;
+    padding: 16px 8px;
+  }
+
+  .pagination-btn {
+    min-width: 36px;
+    height: 36px;
+    font-size: 12px;
+    padding: 0 6px;
+    border-radius: 6px;
+  }
+
+  .pagination-icon {
+    width: 16px;
+    height: 16px;
+    stroke-width: 3;
+  }
+
+  /* Hide some page numbers on very small screens */
+  .pagination-number:not(.pagination-btn-active) {
+    display: none;
+  }
+
+  /* Show only active, previous, next */
+  #pagination > .pagination-before,
+  #pagination > .pagination-after,
+  #pagination > .pagination-number-active {
+    display: flex;
+  }
 }
 
 /* ─── ANIMATIONS ─── */
