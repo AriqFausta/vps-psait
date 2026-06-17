@@ -1,0 +1,29 @@
+# Stage 1: Build Assets dengan Node.js
+FROM node:20-alpine AS asset-builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+COPY . .
+RUN npm run build
+
+# Stage 2: Environment PHP & Nginx (Production)
+FROM webdevops/php-nginx:8.3-alpine
+
+# Set Document Root Nginx ke folder public Laravel
+ENV WEB_DOCUMENT_ROOT=/app/public
+ENV COMPOSER_ALLOW_SUPERUSER=1
+
+WORKDIR /app
+
+# Copy seluruh source code
+COPY . .
+
+# Copy assets yang sudah di-compile dari Stage 1
+COPY --from=asset-builder /app/public /app/public
+
+# Install Composer Dependencies (tanpa dev tools untuk performa optimal)
+RUN composer install --no-dev --optimize-autoloader
+
+# Atur permission storage dan bootstrap cache agar bisa ditulis oleh server
+RUN chown -R application:application /app \
+    && chmod -R 775 /app/storage /app/bootstrap/cache

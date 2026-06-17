@@ -1,0 +1,106 @@
+version: '3.8'
+
+services:
+  # 1. Database MySQL
+  db:
+    image: mysql:8.0
+    container_name: madana-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password_vps
+      MYSQL_DATABASE: madana_innotech
+      MYSQL_USER: madana_user
+      MYSQL_PASSWORD: madana_password_vps
+    ports:
+      - "127.0.0.1:3306:3306" # Hanya diakses lokal VPS demi keamanan
+    volumes:
+      - db-data:/var/lib/mysql
+      # Auto-import sql dump saat container pertama kali dibuat
+      - ./company_profile.sql:/docker-entrypoint-initdb.d/company_profile.sql
+    networks:
+      - madana-network
+
+  # 2. Service Backend (Laravel API)
+  backend:
+    build:
+      context: ./Madana-Innotech-backend
+      dockerfile: Dockerfile
+    container_name: madana-backend
+    restart: always
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: madana_innotech
+      DB_USERNAME: madana_user
+      DB_PASSWORD: madana_password_vps
+    volumes:
+      - backend-storage:/app/storage
+    depends_on:
+      - db
+    networks:
+      - madana-network
+
+  # 3. Service Frontend (Laravel Web)
+  frontend:
+    build:
+      context: ./Madana-innotech-frontend
+      dockerfile: Dockerfile
+    container_name: madana-frontend
+    restart: always
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: madana_innotech # Mengakses DB yang sama dengan Backend
+      DB_USERNAME: madana_user
+      DB_PASSWORD: madana_password_vps
+      # Komunikasi server-to-server internal menggunakan nama service docker
+      BACKEND_API_URL: http://backend:80 
+    volumes:
+      - frontend-storage:/app/storage
+    depends_on:
+      - db
+      - backend
+    networks:
+      - madana-network
+
+  # 4. Nginx Reverse Proxy (Gerbang Masuk VPS)
+  webserver:
+    image: nginx:alpine
+    container_name: madana-nginx
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./certbot/conf:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - madana-network
+
+  # 5. Certbot (Pengelola SSL Otomatis)
+  certbot:
+    image: certbot/certbot
+    container_name: madana-certbot
+    volumes:
+      - ./certbot/conf:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
+    entrypoint: "/bin/sh -c 'trap exit 0; SIGTERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
+    networks:
+      - madana-network
+
+networks:
+  madana-network:
+    driver: bridge
+
+volumes:
+  db-data:
+  backend-storage:
+  frontend-storage:
